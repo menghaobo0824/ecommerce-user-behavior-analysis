@@ -353,16 +353,4 @@ for name in [
 - 行数、事件类型和价格统计可对照 `qa_overview`、`qa_event_mix`、`qa_price`、`qa_clean_overview`。
 - 漏斗可核对 `funnel_overall.csv`；留存可核对 `retention_sensitivity.csv`；复购可核对 `repurchase.csv`；分层可核对 `rfm_segments.csv`。
 
-## 交付检查清单
 
-- [x] 数据来源链接、下载日期、许可与引用格式。
-- [x] `price` 字段和收入的币种、单位：USD（美元），无汇率换算。
-- [x] 项目作者、发布日期、GitHub 仓库名。
-- [x] 已将 notebook 整理并放入 `notebooks/ecommerce_analysis.ipynb`。
-- [x] 本版按约定暂不生成图表；`output/` 为空，6 张主图列为后续增强。
-- [x] 主结果使用 `00b_fast_setup.sql`（未去重）；`00_setup_audit.sql` 作为精确去重审计对照。
-- [x] `user_session` 为空的 10 行保留，形成 1 个空值会话；`all_sessions` 与去重会话数相差 1。
-- [x] 11 月 15 日 purchase=0 的原因无法从数据确认；已按采集/记录异常处理，并在留存主结果中排除该 cohort。
-- [x] 11 月 15 日 cohort 从留存主结果中排除；`retention_sensitivity.csv` 保留 all 版本。
-- [x] SQL 已改为项目内相对路径（`data/2019-Nov.csv`、`data/events_2019_11.parquet`）；README 中补充运行命令。
-- [x] 数据集许可、引用格式和禁止再识别说明。
