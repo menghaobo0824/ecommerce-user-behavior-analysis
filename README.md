@@ -239,6 +239,8 @@
 
 图表由 `scripts/make_charts.py` 从 `results/*.csv` 生成，输出到 `output/`。本项目的六张主图使用 Python/Matplotlib 绘制，不需要 BI 工具，便于复现和版本管理；如果后续要交互式看板，可再用 FineBI/Power BI 读取同一批结果表。
 
+若 `python` 指向 Microsoft Store 占位程序或该解释器缺少 Matplotlib，请改用已安装依赖的 Python 解释器（本机可用 `D:\\Anaconda\\python.exe`）；脚本会自动把 Matplotlib 缓存放到项目内的 `.mplconfig/`。
+
 | 图表 | 文件 | 输入 | 内容 |
 |---|---|---|---|
 | 整体漏斗 | `output/01_funnel.png` | `results/funnel_overall.csv` | 会话级 strict purchase 与 any purchase 对比 |

@@ -1,4 +1,9 @@
+import os
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+os.environ.setdefault("MPLCONFIGDIR", str(ROOT / ".mplconfig"))
+(ROOT / ".mplconfig").mkdir(parents=True, exist_ok=True)
 
 import matplotlib
 
@@ -10,7 +15,6 @@ import numpy as np
 import pandas as pd
 from matplotlib.ticker import FuncFormatter
 
-ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 OUT = ROOT / "output"
 OUT.mkdir(parents=True, exist_ok=True)
