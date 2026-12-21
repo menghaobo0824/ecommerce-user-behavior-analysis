@@ -250,6 +250,32 @@
 | R×M 分层 | `output/05_rfm_segments.png` | `results/rfm_segments.csv` | 各分层用户份额与收入份额 |
 | 同品牌/跨品牌 | `output/06_brand_cross.png` | `results/brand_cross.csv` | 购买事件与收入的同品牌/跨品牌构成 |
 
+### 主图
+
+**整体转化漏斗**
+
+<img src="output/01_funnel.png" alt="整体转化漏斗：会话级" width="760">
+
+**首访价格带**
+
+<img src="output/02_price_band.png" alt="首访价格带：会话份额、收入份额与转化率" width="760">
+
+**首访品类 Top 10**
+
+<img src="output/03_category.png" alt="首访品类 Top 10" width="760">
+
+**新用户 D1/D7 留存**
+
+<img src="output/04_retention.png" alt="新用户 D1/D7 留存" width="760">
+
+**R×M 分层**
+
+<img src="output/05_rfm_segments.png" alt="R×M 分层用户份额与收入份额" width="760">
+
+**同品牌 vs 跨品牌成交**
+
+<img src="output/06_brand_cross.png" alt="同品牌 vs 跨品牌成交结构" width="760">
+
 ## 局限与风险
 
 - **单月观察窗。** 数据仅覆盖 2019 年 11 月，无法估计跨月留存、长期 LTV 或年度季节性；RFM 和复购均为月内视角。
@@ -303,6 +329,7 @@ ecommerce-retention/
 │   ├── 04_retention.png
 │   ├── 05_rfm_segments.png
 │   └── 06_brand_cross.png
+├── requirements.txt              # Python 依赖
 ├── .gitignore                    # 排除原始数据、DuckDB、Parquet 与 notebook 检查点
 └── README.md
 ```
@@ -316,13 +343,14 @@ ecommerce-retention/
 - Python 3.14.6
 - DuckDB 2.0.1
 - pandas 3.0.3
+- numpy、pyarrow（Parquet 读写与图表计算）
 - Matplotlib（生成图表）
 - Windows 环境下使用 Jupyter Notebook 执行
 
 安装依赖：
 
 ```bash
-python -m pip install duckdb==2.0.1 pandas==3.0.3 matplotlib
+python -m pip install -r requirements.txt
 ```
 
 首次运行前创建数据目录，并把原始文件放到 `data/2019-Nov.csv`：
