@@ -235,6 +235,19 @@
 
 8. **购买频次高度集中，F 不适合作为主分层门槛。** `rfm_frequency.csv` 显示 337,442 名购买用户（76.41%）在 11 月只有 1 个购买日。用 F 作为等频门槛会把“购买 1 天但金额高”的用户压到低分，因此最终采用 R×M 主分层，F 仅作画像；该结论是口径选择，不代表 F 无业务价值。
 
+## 图表
+
+图表由 `scripts/make_charts.py` 从 `results/*.csv` 生成，输出到 `output/`。本项目的六张主图使用 Python/Matplotlib 绘制，不需要 BI 工具，便于复现和版本管理；如果后续要交互式看板，可再用 FineBI/Power BI 读取同一批结果表。
+
+| 图表 | 文件 | 输入 | 内容 |
+|---|---|---|---|
+| 整体漏斗 | `output/01_funnel.png` | `results/funnel_overall.csv` | 会话级 strict purchase 与 any purchase 对比 |
+| 价格带 | `output/02_price_band.png` | `results/price_band.csv` | 各价格带会话份额、收入份额与转化率 |
+| 首访品类 | `output/03_category.png` | `results/category.csv` | 收入 Top 10 品类及浏览→购买转化 |
+| D1/D7 留存 | `output/04_retention.png` | `results/retention_daily.csv` | 按首次活跃日期的留存走势；11/15 异常日单独标记 |
+| R×M 分层 | `output/05_rfm_segments.png` | `results/rfm_segments.csv` | 各分层用户份额与收入份额 |
+| 同品牌/跨品牌 | `output/06_brand_cross.png` | `results/brand_cross.csv` | 购买事件与收入的同品牌/跨品牌构成 |
+
 ## 局限与风险
 
 - **单月观察窗。** 数据仅覆盖 2019 年 11 月，无法估计跨月留存、长期 LTV 或年度季节性；RFM 和复购均为月内视角。
@@ -279,8 +292,16 @@ ecommerce-retention/
 │   └── rfm_frequency.csv
 ├── notebooks/
 │   └── ecommerce_analysis.ipynb  # 正式分析 notebook
-├── output/                     # 图表输出目录（图表暂未生成）
-├── .gitignore                  # 排除原始数据、DuckDB、Parquet 与 notebook 检查点
+├── scripts/
+│   └── make_charts.py            # 从 results/*.csv 生成 6 张主图
+├── output/                       # 6 张主图（PNG），可由 make_charts.py 重建
+│   ├── 01_funnel.png
+│   ├── 02_price_band.png
+│   ├── 03_category.png
+│   ├── 04_retention.png
+│   ├── 05_rfm_segments.png
+│   └── 06_brand_cross.png
+├── .gitignore                    # 排除原始数据、DuckDB、Parquet 与 notebook 检查点
 └── README.md
 ```
 
@@ -293,12 +314,13 @@ ecommerce-retention/
 - Python 3.14.6
 - DuckDB 2.0.1
 - pandas 3.0.3
+- Matplotlib（生成图表）
 - Windows 环境下使用 Jupyter Notebook 执行
 
 安装依赖：
 
 ```bash
-python -m pip install duckdb==2.0.1 pandas==3.0.3
+python -m pip install duckdb==2.0.1 pandas==3.0.3 matplotlib
 ```
 
 首次运行前创建数据目录，并把原始文件放到 `data/2019-Nov.csv`：
@@ -327,6 +349,7 @@ mkdir data
 5. 运行 `sql/03_rfm.sql`。
 6. 运行 `sql/04_brand.sql`。
 7. 从数据库导出 `results/` 下的结果表。
+8. 生成图表：`python scripts/make_charts.py`。
 
 在 notebook 中可参考以下方式执行：
 
