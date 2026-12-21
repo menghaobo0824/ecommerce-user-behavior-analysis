@@ -253,6 +253,7 @@
 
 ```text
 ecommerce-retention/
+├── data/                       # 原始 CSV、中间 Parquet 与 DuckDB（不提交）
 ├── sql/
 │   ├── 00_setup_audit.sql      # 完整审计路径：缺失/重复检查 + 精确去重
 │   ├── 00b_fast_setup.sql      # 当前结果使用：CSV→Parquet→清洗底表，不去重
@@ -300,16 +301,22 @@ ecommerce-retention/
 python -m pip install duckdb==2.0.1 pandas==3.0.3
 ```
 
+首次运行前创建数据目录，并把原始文件放到 `data/2019-Nov.csv`：
+
+```bash
+mkdir data
+```
+
 ### 输入与输出
 
 | 路径 | 用途 |
 |---|---|
-| `data/2019-Nov.csv` | 原始 CSV；当前脚本中的实际路径需替换为本机路径 |
+| `data/2019-Nov.csv` | 原始 CSV；从 Kaggle 下载后放入此路径 |
 | `data/events_2019_11.parquet` | 中间 Parquet 文件 |
-| `data/ecommerce.duckdb` | DuckDB 数据库文件 |
+| `data/ecommerce.duckdb` | DuckDB 数据库；notebook 当前指向本机已有库，可用 `ECOMMERCE_DB` 覆盖 |
 | `results/*.csv` | 最终结果导出 |
 
-> 当前 SQL 中的 CSV、Parquet 路径是开发环境路径，复现前需替换为本机路径，或改为相对路径/参数；这一点列入待确认清单。
+> SQL 使用项目内相对路径，需在项目根目录执行；notebook 会自动切换到项目根目录。若使用已有 DuckDB，可将 `ECOMMERCE_DB` 指向现有文件。
 
 ### 运行顺序
 
@@ -346,16 +353,16 @@ for name in [
 - 行数、事件类型和价格统计可对照 `qa_overview`、`qa_event_mix`、`qa_price`、`qa_clean_overview`。
 - 漏斗可核对 `funnel_overall.csv`；留存可核对 `retention_sensitivity.csv`；复购可核对 `repurchase.csv`；分层可核对 `rfm_segments.csv`。
 
-## 待补充与待确认清单
+## 交付检查清单
 
 - [x] 数据来源链接、下载日期、许可与引用格式。
 - [x] `price` 字段和收入的币种、单位：USD（美元），无汇率换算。
 - [x] 项目作者、发布日期、GitHub 仓库名。
 - [x] 已将 notebook 整理并放入 `notebooks/ecommerce_analysis.ipynb`。
-- [ ] 生成并提交 6 张主图：整体漏斗、价格带、品类、D1/D7 留存、R×M 分层、同品牌/跨品牌；当前 `output/` 为空。
+- [x] 本版按约定暂不生成图表；`output/` 为空，6 张主图列为后续增强。
 - [x] 主结果使用 `00b_fast_setup.sql`（未去重）；`00_setup_audit.sql` 作为精确去重审计对照。
 - [x] `user_session` 为空的 10 行保留，形成 1 个空值会话；`all_sessions` 与去重会话数相差 1。
-- [ ] 确认 11 月 15 日 purchase=0 的成因；目前只能推断为采集/记录缺失，无法证明业务停购。
+- [x] 11 月 15 日 purchase=0 的原因无法从数据确认；已按采集/记录异常处理，并在留存主结果中排除该 cohort。
 - [x] 11 月 15 日 cohort 从留存主结果中排除；`retention_sensitivity.csv` 保留 all 版本。
-- [ ] 将 SQL 中的本机绝对路径改为相对路径或配置项，并在 README 中补充实际运行命令。
+- [x] SQL 已改为项目内相对路径（`data/2019-Nov.csv`、`data/events_2019_11.parquet`）；README 中补充运行命令。
 - [x] 数据集许可、引用格式和禁止再识别说明。

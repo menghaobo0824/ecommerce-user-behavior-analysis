@@ -18,12 +18,12 @@ COPY (
     CAST(price AS DOUBLE) AS price,
     CAST(user_id AS BIGINT) AS user_id,
     user_session
-  FROM read_csv_auto('D:/2019-Nov.csv/2019-Nov.csv', header = true)
-) TO 'D:/JupyterProject/events_2019_11.parquet'
+  FROM read_csv_auto('data/2019-Nov.csv', header = true)
+) TO 'data/events_2019_11.parquet'
   (FORMAT PARQUET, COMPRESSION ZSTD);
 
 CREATE OR REPLACE VIEW events_typed AS
-SELECT * FROM read_parquet('D:/JupyterProject/events_2019_11.parquet');
+SELECT * FROM read_parquet('data/events_2019_11.parquet');
 
 -- 2) 轻量 QA（只读 Parquet，不再反复读 CSV）
 CREATE OR REPLACE TABLE qa_overview AS

@@ -5,7 +5,7 @@
 
 CREATE OR REPLACE VIEW events_raw AS
 SELECT *
-FROM read_csv_auto('D:/2019-Nov.csv/2019-Nov.csv', header = true);
+FROM read_csv_auto('data/2019-Nov.csv', header = true);
 
 CREATE OR REPLACE VIEW events_raw_typed AS
 SELECT
