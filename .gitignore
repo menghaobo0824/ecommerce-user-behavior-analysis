@@ -1,0 +1,11 @@
+# Local raw data and databases
+data/
+*.duckdb
+*.duckdb.wal
+*.duckdb.tmp
+*.parquet
+
+# Python / notebook artifacts
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

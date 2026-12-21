@@ -1,11 +1,6 @@
-> **缺失项（需补充，正文已用【待补充】标记）**
-> 1. 数据来源链接、下载日期、许可与引用方式：【待补充】。
-> 2. `price` 与收入的币种、单位：【待补充】。
-> 3. 项目作者、发布日期、GitHub 仓库名：【待补充】。
-> 4. 图表与 notebook 尚无正式文件，`output/` 目录为空：【待补充】。
-> 5. 去重、空会话、11 月 15 日异常日的主口径选择：【待确认】。
-
 # 电商用户行为分析（2019-11）
+
+**作者：** 孟浩博　｜　**发布日期：** 2026-12-21　｜　**GitHub：** [menghaobo0824/ecommerce-user-behavior-analysis](https://github.com/menghaobo0824/ecommerce-user-behavior-analysis)
 
 基于 2019 年 11 月公开电商行为日志（67,501,979 行），使用 DuckDB/SQL 完成数据清洗、漏斗、品类与品牌分析、留存、复购和 RFM 分层，输出可复现的结果表。
 
@@ -36,7 +31,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 数据来源 | Kaggle 数据集 `eCommerce behavior data from multi-category store`，文件 `2019-Nov.csv`；来源链接与许可【待补充】 |
+| 数据来源 | Kaggle 数据集 [eCommerce behavior data from multi category store](https://www.kaggle.com/datasets/mkechinov/ecommerce-behavior-data-from-multi-category-store)，作者 Michael Kechinov（REES46）；文件 `2019-Nov.csv`；下载日期 2026-12-20 |
 | 业务场景 | 多品类电商站点的用户行为事件日志 |
 | 时间范围 | 2019-11-01 00:00:00 至 2019-11-30 23:59:59（UTC） |
 | 原始行数 | 67,501,979 行 |
@@ -46,6 +41,14 @@
 | 去重会话数 | 13,776,050 |
 | 事件类型 | `view` 63,556,110 行（94.15%）；`cart` 3,028,930 行（4.49%）；`purchase` 916,939 行（1.36%） |
 | 敏感信息 | 数据无姓名、邮箱、电话等直接身份字段；`user_id`、`user_session` 为匿名标识。本文不进行重识别 |
+
+### 数据来源与引用
+
+- 数据集：[eCommerce behavior data from multi category store](https://www.kaggle.com/datasets/mkechinov/ecommerce-behavior-data-from-multi-category-store)，作者 Michael Kechinov（REES46）。
+- 下载日期：2026-12-20；使用文件：`2019-Nov.csv`。
+- 许可：Kaggle 页面标注 **Data files © Original Authors**；作者说明可免费使用，但需注明数据集页面和 [REES46 Marketing Platform](https://rees46.com) 来源。
+- 引用格式：Kechinov, M. (2019). *eCommerce behavior data from multi category store* [Data set]. Kaggle. https://www.kaggle.com/datasets/mkechinov/ecommerce-behavior-data-from-multi-category-store
+- 本仓库不提交原始 CSV；复现时需从上述来源下载。
 
 ### 字段说明
 
@@ -57,7 +60,7 @@
 | `category_id` | BIGINT | 类目 ID | 原始字段转 BIGINT |
 | `category_code` | VARCHAR | 类目层级字符串 | 示例：`electronics.smartphone`；缺失 21,898,171 行（32.44%） |
 | `brand` | VARCHAR | 品牌 | 缺失 9,218,235 行（13.66%） |
-| `price` | DOUBLE | 事件价格 | 最小 0，最大 2,574.07，中位数 165.77，P99 1,661.12；币种【待补充】 |
+| `price` | DOUBLE | 事件价格（USD，美元） | 最小 0，最大 2,574.07，中位数 165.77，P99 1,661.12 |
 | `user_id` | BIGINT | 用户匿名标识 | 3,696,117 个去重用户 |
 | `user_session` | VARCHAR | 会话标识 | 10 行为空；按 `user_session` 分组时形成一个空值会话 |
 
@@ -82,6 +85,8 @@
 ## 数据清洗与预处理
 
 当前结果文件由 `00b_fast_setup.sql` 生成。该脚本先把 CSV 转为 Parquet，再建立清洗底表；**不执行全量 `ROW_NUMBER` 精确去重**。另一个脚本 `00_setup_audit.sql` 保留完整审计和去重路径，用于需要比较去重前后结果的场景。
+
+**主口径确定：** 当前主结果采用 `00b_fast_setup.sql` 的“不去重”路径；`00_setup_audit.sql` 仅作为审计对照，未用于主结果。漏斗、留存、RFM 和品牌数据均与 `results/` 中的 CSV 一致。
 
 | 步骤 | 对象与规则 | 处理方式 | 影响 |
 |---|---|---|---|
@@ -165,8 +170,8 @@
 ### 收入与单位
 
 - 收入口径：`SUM(price)`，只对 `event_type = 'purchase'` 的事件求和；不扣成本、不扣退款、不计算利润。
-- 币种/单位：源数据未在项目中明确记录，【待补充】。
-- 所有金额均为数据源 `price` 的直接汇总，未做汇率换算或通胀调整。
+- 币种/单位：美元（USD）；`price` 为事件级商品价格，收入为购买事件的 `SUM(price)`，不是订单实收金额。
+- 所有金额均为数据源 `price` 的直接汇总，未做汇率换算或通胀调整；Kaggle 版本说明曾注明 `Fixed price. Now in USD`。
 
 ## 分析方法与流程
 
@@ -192,7 +197,7 @@
 
 - DuckDB 2.0.1：SQL 执行和聚合
 - Python 3.14.6、pandas 3.0.3：Jupyter 中执行 SQL、预览和导出结果
-- 当前 notebook 为 `Untitled5.ipynb`，尚未作为正式文件放入项目目录【待补充】
+- 正式 notebook：`notebooks/ecommerce_analysis.ipynb`，包含环境连接、SQL 执行、关键查询和结果导出流程。
 
 **方法说明**
 
@@ -234,13 +239,13 @@
 
 - **单月观察窗。** 数据仅覆盖 2019 年 11 月，无法估计跨月留存、长期 LTV 或年度季节性；RFM 和复购均为月内视角。
 - **11 月 15 日购买事件缺失。** `purchase` 事件为 0，原因未确认；若原始采集缺失，排除该日 cohort 只能做敏感性校正，不能恢复真实购买行为。
-- **去重版本尚未确定。** 最终结果来自 `00b_fast_setup.sql`，不执行精确去重；检测到 100,519 行精确重复。改用 `00_setup_audit.sql` 可能改变漏斗、留存和 RFM 数值，需确认主口径。
+- **去重版本已确定。** 主结果来自 `00b_fast_setup.sql`，不执行精确去重；检测到 100,519 行精确重复（约 0.15%）。`00_setup_audit.sql` 的精确去重路径作为审计对照保留，不参与当前主结果；重复行影响已在数据质量部分披露。
 - **空会话处理。** `user_session` 为空的 10 行形成 1 个空值会话；该会话进入 `all_sessions`，使会话总数与 `COUNT(DISTINCT user_session)` 相差 1。影响很小，但应在口径说明中保留。
 - **缺失类目和品牌。** `category_code` 缺失 32.44%、`brand` 缺失 13.66%；`unknown` 不能解释为真实品类/品牌，相关排名和占比只能作为“已知部分”的参考。
 - **零价格事件。** 188,088 行 `price = 0` 被保留。若这些事件是赠品、异常或采集错误，金额和转化指标会受影响；当前未做剔除或替换。
 - **归因限制。** 首访品牌、首访品类、首访价格带都是单一触点归因，未覆盖多设备、多会话和跨品牌浏览路径；同品牌收入占比不等于品牌忠诚度或广告效果。
 - **相关性而非因果。** 项目没有随机化、对照组或时间断点设计；价格带、品牌、品类的差异不能解释为因果影响。
-- **收入口径有限。** 收入为 `SUM(price)`，未扣除退款、成本、运费和折扣；币种与单位【待补充】。
+- **收入口径有限。** 收入为 `SUM(price)`（美元），未扣除退款、成本、运费和折扣；不是订单实收金额。
 - **会话定义来自源数据。** `user_session` 不做超时切分；跨午夜会话会影响“按天漏斗”和“按事件日期检查”的差异，引用日粒度指标时需区分 `session_start` 日期和 `event_date`。
 - **RFM 规则为经验阈值。** R/M 采用五分位，F 采用绝对分箱；分层边界受当月分布影响，没有做跨月稳定性检验。
 
@@ -271,11 +276,14 @@ ecommerce-retention/
 │   ├── rfm_segments.csv
 │   ├── rfm_score_check.csv
 │   └── rfm_frequency.csv
-├── output/                     # 图表输出目录；当前为空【待补充】
+├── notebooks/
+│   └── ecommerce_analysis.ipynb  # 正式分析 notebook
+├── output/                     # 图表输出目录（图表暂未生成）
+├── .gitignore                  # 排除原始数据、DuckDB、Parquet 与 notebook 检查点
 └── README.md
 ```
 
-`results/` 下共 14 个 CSV，均由最终 SQL 执行后导出。当前项目目录中没有正式 notebook 文件；工作用的 `Untitled5.ipynb` 尚在项目目录外，建议整理为 `notebooks/ecommerce_analysis.ipynb` 后再提交。
+`results/` 下共 14 个 CSV，均由最终 SQL 执行后导出。整理后的 notebook 位于 `notebooks/ecommerce_analysis.ipynb`，包含连接、SQL 执行、关键查询和结果导出流程；原始 CSV 与 DuckDB 数据库文件不随仓库提交。
 
 ## 复现方式
 
@@ -340,14 +348,14 @@ for name in [
 
 ## 待补充与待确认清单
 
-- [ ] 数据来源链接、下载日期、许可与引用格式。
-- [ ] `price` 字段和收入的币种、单位；是否存在需要换算的货币。
-- [ ] 项目作者、发布日期、GitHub 仓库名。
-- [ ] 将 `Untitled5.ipynb` 整理并放入 `notebooks/`；补充正式 notebook 文件名和运行说明。
+- [x] 数据来源链接、下载日期、许可与引用格式。
+- [x] `price` 字段和收入的币种、单位：USD（美元），无汇率换算。
+- [x] 项目作者、发布日期、GitHub 仓库名。
+- [x] 已将 notebook 整理并放入 `notebooks/ecommerce_analysis.ipynb`。
 - [ ] 生成并提交 6 张主图：整体漏斗、价格带、品类、D1/D7 留存、R×M 分层、同品牌/跨品牌；当前 `output/` 为空。
-- [ ] 确认主结果是否使用 `00b_fast_setup.sql`（未去重）还是 `00_setup_audit.sql`（精确去重）；如果改用去重版，需要重跑漏斗、留存、RFM 和品牌结果。
-- [ ] 确认 `user_session` 为空的 10 行是否剔除；如果剔除，`all_sessions` 会从 13,776,051 变为 13,776,050。
+- [x] 主结果使用 `00b_fast_setup.sql`（未去重）；`00_setup_audit.sql` 作为精确去重审计对照。
+- [x] `user_session` 为空的 10 行保留，形成 1 个空值会话；`all_sessions` 与去重会话数相差 1。
 - [ ] 确认 11 月 15 日 purchase=0 的成因；目前只能推断为采集/记录缺失，无法证明业务停购。
-- [ ] 确认 11 月 15 日 cohort 是否从主结果中排除；当前主文建议排除，`retention_sensitivity.csv` 保留 all 版本。
+- [x] 11 月 15 日 cohort 从留存主结果中排除；`retention_sensitivity.csv` 保留 all 版本。
 - [ ] 将 SQL 中的本机绝对路径改为相对路径或配置项，并在 README 中补充实际运行命令。
-- [ ] 如果需要对外发布，补充数据集许可、引用格式和禁止再识别说明。
+- [x] 数据集许可、引用格式和禁止再识别说明。
